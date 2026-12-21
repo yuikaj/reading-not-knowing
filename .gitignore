@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Internal working notes (Chinese), kept locally, never published
+PROGRESS.md
+docs/
