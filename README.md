@@ -22,8 +22,7 @@ Each project had been run on Haiku 4.5 alone. This study runs all of them on
 Haiku 5.5, Sonnet 5.5 and Opus 5.5 (pinned IDs `claude-haiku-5-5`,
 `claude-sonnet-5-5`, `claude-opus-5-5`), adds the arms the shared question needs,
 and keeps a Haiku 4.5 bridge arm to check that nothing in the pipeline moved. The
-design, including eleven predictions, was frozen before any study data came in
-(a frozen copy is in the rag-evidence repository under `prereg/`).
+design, including eleven predictions, was frozen before any study data came in.
 
 Four quantities are computed for every project and model where the design allows:
 
