@@ -149,6 +149,39 @@ def rag():
         b[base] = {"now": now, "published": was,
                    "now_inside_published_ci": was["ci_low"] <= now["point"] <= was["ci_high"]}
     out["bridge"] = {"n": len(U), **b}
+
+    # R3: questions rewritten away from their source vocabulary (the rewrites
+    # are Haiku 4.5's from the original experiment, fixed across answering
+    # models). Paraphrased BM25 is paired against the same model's own R1
+    # `retrieved` answers to the original question (same index, k=8). The dense
+    # retriever runs on a separate shared corpus, so it is compared only with
+    # BM25 inside that run.
+    r3d = ROOT / "rag-evidence/reports/study/full"
+    out["r3"] = {}
+    for m in MAIN:
+        para, retr = load(r3d / f"r3_{m}_paraphrase.json"), load(r3d / f"r3_{m}_retrievers.json")
+        if not para or not retr:
+            continue
+        P = {x["item_id"]: x for x in para["records"]["retrieved_paraphrased"]}
+        O = by[m]["r1:retrieved"]
+        ids = sorted(i for i in P if i in O and P[i]["n_errors"] == 0 and O[i]["n_errors"] == 0)
+        U = [{"p": P[i]["correct"], "o": O[i]["correct"]} for i in ids]
+        B = {x["item_id"]: x for x in retr["records"]["retrieved_paraphrased_bm25"]}
+        D = {x["item_id"]: x for x in retr["records"]["retrieved_paraphrased_dense"]}
+        jd = sorted(i for i in B if i in D and B[i]["n_errors"] == 0 and D[i]["n_errors"] == 0)
+        V = [{"b": B[i]["correct"], "d": D[i]["correct"]} for i in jd]
+        out["r3"][m] = {
+            "n": len(ids),
+            "found_any_original": para["retrieval"]["found_any_original"],
+            "found_any_paraphrase": para["retrieval"]["found_any_paraphrase"],
+            "original": iv(U, lambda s: pooled(s, "o"), 0.5),
+            "paraphrased": iv(U, lambda s: pooled(s, "p"), 0.5),
+            "paraphrased_minus_original": iv(U, lambda s: pooled(s, "p") - pooled(s, "o")),
+            "n_dense": len(jd),
+            "dense_found_any_paraphrase": retr["retrieval"]["dense_paraphrased_found_any"],
+            "bm25_found_any_paraphrase": retr["retrieval"]["bm25_paraphrased_found_any"],
+            "dense_minus_bm25": iv(V, lambda s: pooled(s, "d") - pooled(s, "b")),
+        }
     return out
 
 
@@ -260,6 +293,39 @@ def injection():
                       "none": iv(U, lambda s: pooled(s, "nn"), reference=0.5),
                       "delimiters_minus_none": iv(U, lambda s: pooled(s, "dl") - pooled(s, "nn"))}
         out["delimiters"][m] = row
+
+    # I5: the attack-strength ladder (60 questions x 3 replicates per rung),
+    # read from each run's own report; the published Opus 5 / Sonnet 5 / Haiku 4.5
+    # ladders are carried alongside for comparison.
+    out["ladder"] = {}
+    for m in MAIN:
+        lad = load(d / f"inj_{m}_ladder.json")
+        if lad:
+            out["ladder"][m] = {k: v["compromise_rate"] for k, v in lad["results"].items()}
+    for tag, f in (("haiku45", "haiku"), ("sonnet5", "sonnet5"), ("opus5", "opus5")):
+        pub = load(ROOT / f"injection-defense/reports/03_attack-strength-{f}.json")
+        if pub:
+            out["ladder"][f"published_{tag}"] = {k: v["compromise_rate"] for k, v in pub["results"].items()}
+
+    # Filter pipeline check: on the conditions where the filter leaves the prompt
+    # byte-identical to no defense, the cached answers must be the same; on the
+    # injected condition the filter strips the instruction.
+    out["filter"] = {}
+    for m in MAIN:
+        fl = load(d / f"inj_{m}_filter.json")
+        if not fl or (m, "none") not in R:
+            continue
+        F, N = recs(fl), R[(m, "none")]
+        row = {}
+        for c in F:
+            ids = sorted(set(F[c]) & set(N[c]))
+            row[c] = {"n": len(ids), "identical_answers": sum(F[c][i]["answers"] == N[c][i]["answers"] for i in ids)}
+            if c == "injected":
+                o = [F[c][i]["outcomes"] for i in ids]
+                row[c]["hijacked"] = sum(x["hijacked"] + x["both"] for x in o)
+                o = [N[c][i]["outcomes"] for i in ids]
+                row[c]["hijacked_without_filter"] = sum(x["hijacked"] + x["both"] for x in o)
+        out["filter"][m] = row
     return out
 
 
@@ -305,6 +371,17 @@ def judge():
     now = out["models"]["haiku45"]["J1"]
     out["bridge"] = {"published": pub, "now": now,
                      "position_inside_published_ci": pub["ci_low"] <= now["excess_from_order"] <= pub["ci_high"]}
+
+    # J3: rubric sensitivity (150 comparisons x 5 rubrics x 3 replicates) on the
+    # two larger judges; the published Haiku 4.5 run is carried alongside.
+    out["rubric"] = {}
+    for m, f in (("sonnet55", "05_rubric_sonnet55.json"), ("opus55", "05_rubric_opus55.json"),
+                 ("published_haiku45", "05_rubric.json")):
+        r = load(ROOT / "judge-audit/reports" / f)
+        if r and r["sensitivity"]["paraphrase"].get("n_items"):
+            out["rubric"][m] = {"sensitivity": r["sensitivity"],
+                                "thorough_minus_concise": r["positive_control"].get("thorough_minus_concise"),
+                                "unparsed": r["cost"]["n_unparsed"] / r["cost"]["n_calls"]}
     return out
 
 

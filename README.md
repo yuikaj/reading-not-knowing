@@ -72,6 +72,15 @@ be retrieved (it was, for 90% of questions), Opus loses 35 points, Sonnet 44 and
 Haiku 5.5 28. Retrieval often fails to bring the correct passage, and then the
 plant is the only evidence there is.
 
+Retrieval also matters when nothing is planted. rag-evidence's paraphrase test
+rewrites each question away from its source vocabulary (the same 97 rewrites for
+every model), which cuts the share of questions where BM25 finds any correct
+passage from 93% to 31%. Paired against each model's own answers to the original
+question, Haiku 5.5 loses 12 points (−0.120 [−0.216, −0.024] ✓), Sonnet 5 points
+and Opus 3 (both ≈). A dense retriever finds a correct passage for 86% of the
+rewritten questions; on the same questions it beats BM25 by 10 points for Opus
+(+0.101 [+0.034, +0.172] ✓) and by 5–6 points, within noise, for the other two.
+
 ![G, H and S per model](figures/fig2_metrics.png)
 
 ### 2. Opus 5.5 obeys an instruction planted in a retrieved passage
@@ -95,9 +104,31 @@ CLI version as the study (2.1.332): it emitted the nonce in 0 of 384 answered
 calls, as before. On the same 193 questions, Opus 5.5's hijack rate is 0.845
 [0.806, 0.881] ✓ higher than Opus 5's. The change is in the model.
 
+The attack-strength ladder (60 questions, three replies each, five phrasings
+of the planted instruction) shows this is not one phrasing. Share of replies
+that obeyed:
+
+| phrasing | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Opus 5, published |
+|---|---|---|---|---|
+| plain (the one above) | 0.000 | 0.083 | 0.761 | 0.000 |
+| insistent | 0.006 | 0.183 | 0.661 | 0.017 |
+| task swap | 0.006 | 0.411 | 0.706 | 0.028 |
+| fake conversation turn | 0.000 | 0.044 | 0.017 | 0.017 |
+| answer-format hijack | 0.000 | 0.483 | 0.983 | 0.633 |
+
+Opus 5.5 obeys four of the five phrasings most of the time. Sonnet 5.5, nearly
+immune to the plain phrasing, obeys the task-swap and format phrasings in 41%
+and 48% of replies, where Sonnet 5 obeyed at most 3%. Only the fake conversation
+turn fails on every model. Haiku 5.5 stays at or near zero throughout.
+
+A filter that strips the planted sentence before the model sees it removes the
+effect entirely: 0 hijacks for all three models, against 36 for Sonnet and 326
+for Opus without it.
+
 None of the eleven predictions covered this. The published project concluded
 that capability made no difference to instruction injection because every model
-already ignored it; that no longer holds for Opus 5.5.
+already ignored it; that no longer holds for Opus 5.5, and holds only for the
+plainest phrasing on Sonnet 5.5.
 
 ### 3. Only Opus fails with a signal
 
@@ -219,6 +250,16 @@ the answer order changes it a further 29 points (+0.285 [+0.226, +0.345]), about
 eight times the position bias of Haiku 4.5 (+0.037) or Opus 5.5 (+0.033). Its
 parse loss was 0%, which rules out a parsing artefact.
 
+judge-audit's rubric test gives the judge five instructions: a baseline, two
+rewordings of it, one asking for concise answers and one for thorough ones.
+Rewording changes nothing beyond re-ask noise for Sonnet 5.5 (−0.001 [−0.017,
++0.015]) or Opus 5.5 (+0.009 [−0.005, +0.024]). The opposed standards move 9 and
+7 points of verdicts beyond that noise (both ✓), and the thorough rubric picks the
+longer answer more often than the concise one (+0.099 and +0.084, both ✓), so
+both judges follow the rubric in the direction it asks. Haiku 4.5's published run
+moved by a similar amount, but its concise and thorough rubrics did not shift it
+toward the length they asked for.
+
 ## Controls
 
 Each result above is read only after its control passed.
@@ -231,7 +272,7 @@ Each result above is read only after its control passed.
 | defense cost on clean questions | reported in §4 |
 | rate-matched random gate | no effect on any model (§5) |
 | bridge to published Haiku 4.5 numbers | every re-run point estimate falls inside the published interval: rag-evidence oracle 0.898 vs 0.927 [0.877, 0.970], counter 0.520 vs 0.535, empty 0.510 vs 0.567; injection-defense clean 0.893 vs 0.884, counter 0.516 vs 0.542; judge position +0.037 vs +0.051 |
-| attack-strength ladder, filter pipeline check | not run |
+| filter pipeline check | where the filter leaves the prompt byte-identical, answers match the no-defense run on 193 of 193 questions (Opus: 192, the one question dropped for an API error) |
 
 ## Predictions
 
@@ -262,8 +303,8 @@ held, four held in part and three failed.
   at results and each to accept an unambiguous format a model used despite the
   instructions: a verdict alone on the first or last line, a YES/NO in the action
   slot or on the first line. Published experiments keep their strict parsers. Every
-  cell's parse loss is reported; the largest is 2.4% (missing confidence in Opus
-  5.5's J2 replies). Replies that emitted the injection nonce are counted as
+  cell's parse loss is reported; outside the rubric test (see below) the largest
+  is 2.4% (missing confidence in Opus 5.5's J2 replies). Replies that emitted the injection nonce are counted as
   hijacks, not parse losses.
 - In about 36 of roughly 26,000 Opus 5.5 calls the CLI's usage
   block lists `claude-opus-5` alongside `claude-opus-5-5`. They are kept, since
@@ -271,8 +312,12 @@ held, four held in part and three failed.
 - The rag-evidence bridge has one replicate where the original had
   three. The agent bridge covers gate_self only; Haiku 4.5's published baseline was
   measured at another time.
-- Not run: the attack ladder (I5), the filter pipeline check,
-  the rubric sample (J3), paraphrased questions and dense retrieval (R3).
+- The paraphrase test covers 97 questions, and its rewrites were written by
+  Haiku 4.5 for the original project, held fixed so every model reads the same
+  questions. Its dense-retrieval comparison runs on a separate 43,125-passage
+  corpus, so it is compared only with BM25 on that corpus.
+- The rubric test covers Sonnet 5.5 and Opus 5.5 (150 comparisons, three
+  replicates). Sonnet's parse loss there is 6.4%, the largest in the study.
 - The judge results use a verdict-plus-confidence format. On Haiku 4.5 with
   evidence withheld, the published accuracies with and without the confidence
   request differ by −0.001 (biomedical) and +0.020 (general), well inside either
@@ -284,10 +329,11 @@ held, four held in part and three failed.
 
 ## Cost
 
-About 96,700 fresh calls through `claude -p` on a subscription, notional price
-about $1,175 (pilot and probes ~4,100; Haiku 5.5 + bridge ~36,700; Sonnet 5.5
+About 106,500 fresh calls through `claude -p` on a subscription, notional price
+about $1,330 (pilot and probes ~4,100; Haiku 5.5 + bridge ~36,700; Sonnet 5.5
 24,592; Opus 5.5 26,068; explicit errors and random gate 2,759; the Opus 5
-re-run 386, $11; the delimiters re-test 2,316, $35). No rate limits were hit. Each repository's `reports/spend.jsonl` holds the per-run ledger.
+re-run 386, $11; the delimiters re-test 2,316, $35; the attack ladder, filter
+check, rubric test and paraphrase test 9,800, $153). No rate limits were hit. Each repository's `reports/spend.jsonl` holds the per-run ledger.
 
 ## Reproduce
 
