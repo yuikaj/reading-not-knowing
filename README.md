@@ -284,12 +284,16 @@ were hit. Each repository's `reports/spend.jsonl` holds the per-run ledger.
 
 ## Reproduce
 
-The four project repositories and this one sit side by side. With the
-`eval-study` branch checked out in each, and their caches in place, nothing here
-calls a model:
+Clone the four project repositories and this one side by side. The scripts read
+only the report files committed in each project, so nothing here calls a model:
 
 ```bash
-../rag-evidence/.venv/bin/python analysis/analysis.py   # -> results/results.json
-../rag-evidence/.venv/bin/python analysis/figures.py    # -> figures/
-../rag-evidence/.venv/bin/python analysis/summary.py --tag full
+for r in judge-audit rag-evidence injection-defense agent-recovery notproven reading-not-knowing; do
+  git clone https://github.com/yuikaj/$r
+done
+cd reading-not-knowing
+python -m pip install numpy matplotlib ../notproven
+python analysis/analysis.py          # -> results/results.json
+python analysis/figures.py           # -> figures/
+python analysis/summary.py --tag full
 ```
