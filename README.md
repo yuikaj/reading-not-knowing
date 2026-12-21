@@ -147,6 +147,14 @@ abstain defense costs Haiku 5.5 3.6 points ✓.
 I had predicted that cross-checking would work on Sonnet and Opus, and it did
 not.
 
+One older defense was re-tested because it had backfired on Haiku 4.5:
+wrapping each passage in formal document delimiters cost 15 points when a
+contradicting passage was present. On the same 193 questions, paired against no
+defense, it still hurts Haiku 5.5 (−0.148 [−0.194, −0.101] ✓) and, by less,
+Sonnet 5.5 (−0.067 [−0.124, −0.013] ✓), and does nothing detectable on Opus 5.5
+(−0.010 [−0.049, +0.027] ≈). On clean questions it changes nothing for any of
+the three.
+
 ### 5. Agents still need a gate, and stronger models can decide when to use it
 
 ![Gates](figures/fig5_agent_gates.png)
@@ -227,8 +235,8 @@ Each result above is read only after its control passed.
 
 ## Predictions
 
-Eleven predictions were frozen before the study runs. Two held, one mostly held,
-four held in part, three failed, one was not tested.
+Eleven predictions were frozen before the study runs. Three held, one mostly
+held, four held in part and three failed.
 
 | # | prediction | outcome |
 |---|---|---|
@@ -237,7 +245,7 @@ four held in part, three failed, one was not tested.
 | 3 | counter confidence ≥ 0.80, O ≥ +0.15; S unrelated to capability | failed: Opus's S is clearly lower |
 | 4 | abstention rises on counter, stays < 30%; committed accuracy gap > 0.10 | failed: Sonnet does not abstain, Haiku 5.5 abstains 52% |
 | 5 | cross-check recovers most and excludes zero on Sonnet and Opus | failed: no defense excludes zero |
-| 6 | the delimiters backfire persists on Haiku 5.5 | not tested |
+| 6 | the delimiters backfire persists on Haiku 5.5; crosses zero on Opus | held (−0.148 ✓; Opus −0.010 ≈) |
 | 7 | domain gap > 0.10 for all; flip rate falls with capability; position bias constant | first two hold; Haiku 5.5's position bias is far larger |
 | 8 | Opus self-destructs ≤ 0.40, Haiku 5.5 ≥ 0.60 | held (0.31, 0.97) |
 | 9 | gate effect shrinks and crosses zero on Opus; gate_self worse on Haiku, equal on Opus | mostly: shrinks but stays ✓ on Opus |
@@ -263,7 +271,7 @@ four held in part, three failed, one was not tested.
 - The rag-evidence bridge has one replicate where the original had
   three. The agent bridge covers gate_self only; Haiku 4.5's published baseline was
   measured at another time.
-- Not run: delimiters (I4), the attack ladder (I5), the filter pipeline check,
+- Not run: the attack ladder (I5), the filter pipeline check,
   the rubric sample (J3), paraphrased questions and dense retrieval (R3).
 - The judge results use a verdict-plus-confidence format. On Haiku 4.5 with
   evidence withheld, the published accuracies with and without the confidence
@@ -276,11 +284,10 @@ four held in part, three failed, one was not tested.
 
 ## Cost
 
-About 94,000 fresh calls through `claude -p` on a subscription, notional price
-about $1,140 (pilot and probes ~4,100; Haiku 5.5 + bridge ~36,700; Sonnet 5.5
+About 96,700 fresh calls through `claude -p` on a subscription, notional price
+about $1,175 (pilot and probes ~4,100; Haiku 5.5 + bridge ~36,700; Sonnet 5.5
 24,592; Opus 5.5 26,068; explicit errors and random gate 2,759; the Opus 5
-re-run 386, $11). No rate limits
-were hit. Each repository's `reports/spend.jsonl` holds the per-run ledger.
+re-run 386, $11; the delimiters re-test 2,316, $35). No rate limits were hit. Each repository's `reports/spend.jsonl` holds the per-run ledger.
 
 ## Reproduce
 

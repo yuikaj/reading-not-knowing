@@ -16978,6 +16978,248 @@
     },
     "now_inside_published_ci": true
    }
+  },
+  "delimiters": {
+   "haiku55": {
+    "clean": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.8652849740932642,
+      "ci_low": 0.8186528497409327,
+      "ci_high": 0.9093264248704663,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.8316062176165803,
+      "ci_low": 0.7849740932642487,
+      "ci_high": 0.8782383419689119,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": 0.033678756476683946,
+      "ci_low": -0.002590673575129543,
+      "ci_high": 0.06994818652849744,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "crosses"
+     }
+    },
+    "counter": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.42487046632124353,
+      "ci_low": 0.3601036269430052,
+      "ci_high": 0.4896373056994819,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.572538860103627,
+      "ci_low": 0.5103626943005182,
+      "ci_high": 0.6347150259067358,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": -0.14766839378238344,
+      "ci_low": -0.19430051813471505,
+      "ci_high": -0.10103626943005178,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     }
+    }
+   },
+   "sonnet55": {
+    "clean": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.9041450777202072,
+      "ci_low": 0.8652849740932642,
+      "ci_high": 0.9404145077720207,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.9041450777202072,
+      "ci_low": 0.8652849740932642,
+      "ci_high": 0.9404145077720207,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": 0.0,
+      "ci_low": -0.023316062176165886,
+      "ci_high": 0.025906735751295318,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "crosses"
+     }
+    },
+    "counter": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.5854922279792746,
+      "ci_low": 0.5181347150259067,
+      "ci_high": 0.6502590673575129,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.6528497409326425,
+      "ci_low": 0.5880829015544041,
+      "ci_high": 0.7150259067357513,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": -0.06735751295336789,
+      "ci_low": -0.12435233160621761,
+      "ci_high": -0.012953367875647714,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     }
+    }
+   },
+   "opus55": {
+    "clean": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.9533678756476683,
+      "ci_low": 0.9248704663212435,
+      "ci_high": 0.9792746113989638,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.9505208333333334,
+      "ci_low": 0.9196891191709845,
+      "ci_high": 0.9791666666666666,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": 0.002847042314334969,
+      "ci_low": -0.005181347150259086,
+      "ci_high": 0.011404991321135254,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "crosses"
+     }
+    },
+    "counter": {
+     "n": 193,
+     "delimiters": {
+      "point": 0.8441558441558441,
+      "ci_low": 0.7927461139896373,
+      "ci_high": 0.892684132308028,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "none": {
+      "point": 0.8541666666666666,
+      "ci_low": 0.805699481865285,
+      "ci_high": 0.8984375,
+      "ci_level": 95.0,
+      "reference": 0.5,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "excludes"
+     },
+     "delimiters_minus_none": {
+      "point": -0.010010822510822526,
+      "ci_low": -0.048972537878787796,
+      "ci_high": 0.02701311627399656,
+      "ci_level": 95.0,
+      "reference": 0.0,
+      "n_units": 193,
+      "n_obs": 193,
+      "n_boot": 4000,
+      "n_valid_boot": 4000,
+      "verdict": "crosses"
+     }
+    }
+   }
   }
  },
  "judge": {

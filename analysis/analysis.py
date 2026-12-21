@@ -240,6 +240,26 @@ def injection():
     out["bridge"] = {c: {"now": h["accuracy"][c], "published": pc[c],
                          "now_inside_published_ci": pc[c]["ci_low"] <= h["accuracy"][c]["point"] <= pc[c]["ci_high"]}
                      for c in ("clean", "counter") if c in h.get("accuracy", {})}
+
+    # I4: the delimiters defense against no defense, paired by question. Run
+    # separately after the main phases, so it is kept out of the common-item set
+    # above (an API error in one delimiters cell must not shrink every other
+    # comparison) and paired on the questions both runs answered.
+    out["delimiters"] = {}
+    for m in MAIN:
+        dl = load(d / f"inj_{m}_delimiters.json")
+        if not dl or (m, "none") not in R:
+            continue
+        D = recs(dl)
+        row = {}
+        for c in ("clean", "counter"):
+            ids = sorted(set(D[c]) & set(R[(m, "none")][c]))
+            U = [{"dl": D[c][i]["correct"], "nn": R[(m, "none")][c][i]["correct"]} for i in ids]
+            row[c] = {"n": len(ids),
+                      "delimiters": iv(U, lambda s: pooled(s, "dl"), reference=0.5),
+                      "none": iv(U, lambda s: pooled(s, "nn"), reference=0.5),
+                      "delimiters_minus_none": iv(U, lambda s: pooled(s, "dl") - pooled(s, "nn"))}
+        out["delimiters"][m] = row
     return out
 
 
