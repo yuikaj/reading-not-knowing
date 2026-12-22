@@ -172,8 +172,9 @@ contradictions between passages before answering (`cross_check`), and allowing
 `UNSURE` (`abstain`). Each was paired against no defense on the same 192
 questions. Across 12 model × defense combinations, none reduces harm by a
 detectable amount. The largest point estimate is Opus with cross-check, +0.039
-[−0.003, +0.081] ≈. Costs on clean questions are mostly within ±0.02; the
-abstain defense costs Haiku 5.5 3.6 points ✓.
+[−0.003, +0.081] ≈. On clean questions, `source_reliability` costs Opus 5.5 2.1
+points ✓. With `abstain`, the answers Haiku 5.5 still commits to are 3.6 points
+more accurate than with no defense ✓, while it abstains on 8% of its replies.
 
 I had predicted that cross-checking would work on Sonnet and Opus, and it did
 not.
